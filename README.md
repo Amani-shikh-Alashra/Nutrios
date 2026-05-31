@@ -116,7 +116,7 @@ streamlit run streamlit_app.py
 
 ## 🎥 Demo
 
-[▶ Watch Demo Video](assets/demo.mp4)
+[▶ Watch Demo Video](https://www.youtube.com/watch?v=dfWCv4cRqEA)
 
 ---
 
