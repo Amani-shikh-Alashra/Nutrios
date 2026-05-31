@@ -7,6 +7,12 @@ The system uses ChromaDB and LangChain for knowledge retrieval, Groq-hosted LLMs
 
 ---
 
+## 🎥 Demo
+
+[▶ Watch Demo Video](https://www.youtube.com/watch?v=dfWCv4cRqEA)
+
+---
+
 ### System Flow
 
 User Input  
@@ -112,11 +118,6 @@ uvicorn nutrios.main:app --reload
 streamlit run streamlit_app.py
 ```
 
----
-
-## 🎥 Demo
-
-[▶ Watch Demo Video](https://www.youtube.com/watch?v=dfWCv4cRqEA)
 
 ---
 
