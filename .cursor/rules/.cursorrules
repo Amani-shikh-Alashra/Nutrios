@@ -1,0 +1,101 @@
+# NutriOS — Cursor workspace rules
+
+This repository is an **AI-powered personalized nutrition coach platform**. Stack (planned): Python, FastAPI, LLM APIs, RAG (ChromaDB), LangChain or CrewAI agents, JSON structured outputs; optional Flutter, Docker, and CI/CD later.
+
+These rules guide **all** AI-assisted work in this project unless a more specific rule overrides them.
+
+---
+
+## Goals
+
+- Ship a maintainable backend with clear boundaries.
+- Keep secrets and configuration out of code.
+- Prefer small, testable units with explicit types.
+- Treat AI outputs as **data** (validated JSON), not free-form prose inside core business logic.
+
+---
+
+## Architecture and layout (Python / FastAPI)
+
+- Prefer a **layered** layout (names can vary; keep responsibilities distinct):
+  - **`api/` or `routers/`** — HTTP: path operations, dependency injection, status codes, request/response mapping only. No heavy business logic here.
+  - **`services/`** — Use cases: orchestration, transactions, calling repositories and external APIs.
+  - **`agents/`** — LLM/agent workflows (LangChain/CrewAI): prompts, tools, chains; thin wrappers that return structured results to services.
+  - **`rag/`** — Embeddings, ChromaDB collections, retrieval helpers, chunking/indexing; no HTTP concerns.
+  - **`schemas/`** — Pydantic models: API payloads, internal DTOs, and **JSON shapes** for LLM outputs.
+  - **`core/` or `config/`** — Settings (from environment), logging setup, shared constants.
+  - **`utils/`** — Pure helpers with no I/O side effects where possible.
+- **Do not** mix database access, LLM calls, and route handlers in one large function. Push complexity downward into services and dedicated modules.
+- **Changing architecture** (new top-level packages, moving layers, new patterns): explain **why** in the PR/chat (tradeoffs, migration steps). Do not silently reorganize the tree.
+
+---
+
+## Configuration and secrets
+
+- **Never** hardcode API keys, tokens, passwords, or private URLs in source code, tests committed to the repo, or docs.
+- Read configuration from **environment variables** (e.g. `pydantic-settings`). Use a `.env.example` (or documented list) with **placeholder** values only — no real secrets.
+- Optional: document required env vars in README when the app exists; never paste real values.
+
+---
+
+## Python style
+
+- Use **type hints** on public functions and service/agent entry points.
+- Keep functions **small and readable**; extract helpers when logic branches or repeats.
+- Prefer explicit **Pydantic models** for inputs/outputs over untyped dicts at system boundaries.
+- Add **beginner-friendly comments** only where non-obvious (e.g. why a guard exists, domain nuance, or a non-standard workaround). Avoid narrating what the code already says.
+
+---
+
+## AI / LLM outputs
+
+- Define **JSON-oriented** response shapes in `schemas/` (Pydantic). Parse and validate model output before using it in nutrition logic.
+- Prefer **structured output** (tool/function calling, JSON mode, or constrained parsers) over parsing raw prose when reliability matters.
+- Keep agent prompts and RAG assembly in **`agents/`** and **`rag/`**, not inside route files.
+
+---
+
+## Scope discipline (for the agent)
+
+- Implement only what the user (or ticket) asked for; avoid drive-by refactors and unrelated files.
+- When adding FastAPI, tests, Docker, or Flutter later, match the structure above unless the team agrees to change it (with explanation).
+
+---
+
+## Optional: Cursor native rules
+
+Cursor also supports `.cursor/rules/*.mdc` for scoped rules. This file (`.cursorrules`) is the project-wide baseline; you may split topics into `.mdc` rules later if useful.
+
+---
+
+## Skills (project)
+
+Reusable workflows live under **`.cursor/skills/<skill-name>/SKILL.md`**. Invoke when working on matching tasks (see each skill’s description).
+
+Suggested folder layout:
+
+```text
+.cursor/skills/
+  fastapi-endpoint-builder/
+  rag-builder/
+  agent-prompt-builder/
+  json-schema-builder/
+  nutrition-logic-helper/
+  api-integration-helper/
+```
+
+---
+
+## Workflow: subagents / roles (conceptual)
+
+When splitting work across chats or Composer tasks, these **roles** help keep context clear. You do not need separate accounts — use them as prompts or session titles.
+
+| Role | Focus |
+|------|--------|
+| **Backend Architect** | Package layout, dependencies between layers, FastAPI app lifecycle, settings, error handling strategy. |
+| **AI/RAG Engineer** | Retrieval design, chunking, ChromaDB schema, agent graphs, prompt safety, structured output pipeline. |
+| **Nutrition Logic Reviewer** | Domain correctness, disclaimers, edge cases (allergies, medical conditions), avoiding medical diagnosis beyond scope. |
+| **Code Reviewer** | Types, tests, security (secrets, injection), performance, readability, rule compliance. |
+| **Frontend Integration Assistant** | API contracts, OpenAPI alignment, CORS/auth for future Flutter client — without building UI until requested. |
+
+Hand off between roles with: current goal, constraints, file paths touched, and open questions.
